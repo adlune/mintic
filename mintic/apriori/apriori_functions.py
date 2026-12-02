@@ -19,27 +19,19 @@ def load_transactions(path=GROCERIES_PATH):
 
     return transactions
 
-def count_pairs(transactions):
-    pair_counts = {}
+def support(transactions, itemset):
+    if len(transactions) == 0:
+        raise ValueError('Transactions list is empty')
 
+    # set to compare with transactions
+    itemset = set(itemset)
+
+    # check if the itemset is a subset of each transaction
+    count = 0
     for transaction in transactions:
-        # sets don't have order, so it's sorted first so each pair is in the same order
-        transaction = sorted(transaction)
-        # every combination of two products in the transaction
-        for i in range(len(transaction)):
-            for j in range(i + 1, len(transaction)):
-                pair = (transaction[i], transaction[j])
-                # if the pair isn't in the dict yet it starts at 0
-                pair_counts[pair] = pair_counts.get(pair, 0) + 1
+        if itemset.issubset(transaction):
+            count += 1
 
-    return pair_counts
+    # support
+    return count / len(transactions)
 
-
-if __name__ == "__main__":
-    transactions = load_transactions()
-    pair_counts = count_pairs(transactions)
-
-    # 10 most frequent pairs
-    top_pairs = sorted(pair_counts.items(), key=lambda item: item[1], reverse=True)
-    for pair, count in top_pairs[:10]:
-        print(pair, count)
