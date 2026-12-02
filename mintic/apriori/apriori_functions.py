@@ -1,3 +1,6 @@
+import pandas as pd
+from itertools import combinations
+
 GROCERIES_PATH = "../../data/groceries.csv"
 
 def load_transactions(path=GROCERIES_PATH):
@@ -34,4 +37,61 @@ def support(transactions, itemset):
 
     # support
     return count / len(transactions)
+
+def generate_candidates(frequent, k):
+    # candidates of size k from the frequent itemsets of size k-1
+    frequent_set = set(frequent)
+    candidates = set() # same candidate isn't added twice
+
+    # join two frequent itemsets whose union has size k
+    for i in range(len(frequent)):
+        for j in range(i + 1, len(frequent)):
+            union = frequent[i] | frequent[j]
+            if len(union) == k:
+                # if any subset of size k-1 isn't frequent, the candidate can't be frequent either
+                all_frequent = True
+                for subset in combinations(union, k - 1):
+                    if frozenset(subset) not in frequent_set:
+                        all_frequent = False
+                        break
+
+                if all_frequent:
+                    candidates.add(union)
+
+    return list(candidates)
+
+def apriori(transactions, min_support=0.05, max_len=None, verbose=False):
+    if min_support <= 0 or min_support > 1:
+        raise ValueError('min_support must be greater than 0 and lower or equal to 1')
+
+    results = [] # (itemset, support)
+
+    # level 1, every item is a candidate
+    items = set()
+    for transaction in transactions:
+        items.update(transaction)
+    candidates = [frozenset([item]) for item in items]
+
+    k = 1
+    while len(candidates) > 0 and (max_len is None or k <= max_len):
+        # support is only counted for the candidates that survive
+        frequent = []
+        for candidate in candidates:
+            candidate_support = support(transactions, candidate)
+            if candidate_support >= min_support:
+                frequent.append(candidate)
+                results.append((candidate, candidate_support))
+
+        if verbose:
+            print(f'k={k}: {len(candidates)} candidates, {len(frequent)} frequent')
+
+        # next level
+        k += 1
+        candidates = generate_candidates(frequent, k)
+
+    # highest to lowest support
+    frequent_itemsets = pd.DataFrame(results, columns=['itemsets', 'support'])
+    frequent_itemsets = frequent_itemsets.sort_values('support', ascending=False).reset_index(drop=True)
+
+    return frequent_itemsets
 
