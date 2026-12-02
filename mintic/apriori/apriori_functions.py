@@ -1,4 +1,5 @@
 import pandas as pd
+import matplotlib.pyplot as plt
 from itertools import combinations
 
 GROCERIES_PATH = "../../data/groceries.csv"
@@ -94,4 +95,20 @@ def apriori(transactions, min_support=0.05, max_len=None, verbose=False):
     frequent_itemsets = frequent_itemsets.sort_values('support', ascending=False).reset_index(drop=True)
 
     return frequent_itemsets
+
+def plot_itemsets(frequent_itemsets, top_n=10):
+    # itemsets with highest support
+    top = frequent_itemsets.sort_values('support', ascending=False).head(top_n)
+
+    # labels
+    labels = [', '.join(sorted(itemset)) for itemset in top['itemsets']]
+
+    plt.figure(figsize=(10, 5))
+    plt.barh(labels, top['support'])
+    plt.gca().invert_yaxis() # highest support at the top
+    plt.title(f'Top {len(top)} itemsets frecuentes')
+    plt.xlabel('Soporte')
+    plt.ylabel('Itemsets')
+    plt.tight_layout()
+    plt.show()
 
