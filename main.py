@@ -1,5 +1,5 @@
 import pandas as pd
-from mintic import eda, ensemble, kmeans
+from mintic import eda, ensemble, kmeans, apriori
 
 DATASET_PATH = "data/sample_dataset.csv"
 
